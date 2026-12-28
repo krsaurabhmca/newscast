@@ -1,6 +1,6 @@
 {
-    "version": "3.2.31",
+    "version": "3.2.32",
     "db_version": 12,
-    "last_updated": "2026-10-29",
-    "changelog": "v3.2.31 — Restored Google AdSense Auto Ads integration by default, removed destructive DOM purger and blocking CSS, enabling seamless Auto Ads display across approved domains."
+    "last_updated": "2026-12-28",
+    "changelog": "v3.2.32 — Added Live Weather, Gold 24K & Silver, Petrol/Diesel, and USD/INR Market Bar using free no-key APIs with 30-minute server-side caching and Admin Settings controls."
 }

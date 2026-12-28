@@ -52,6 +52,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         'header_style' => clean($_POST['header_style']),
         'show_date_time' => clean($_POST['show_date_time']),
         'breaking_news_enabled' => clean($_POST['breaking_news_enabled']),
+        'live_ticker_enabled' => clean($_POST['live_ticker_enabled'] ?? 'yes'),
+        'live_ticker_city' => clean($_POST['live_ticker_city'] ?? 'New Delhi'),
+        'live_ticker_lat' => clean($_POST['live_ticker_lat'] ?? '28.6139'),
+        'live_ticker_lon' => clean($_POST['live_ticker_lon'] ?? '77.2090'),
+        'live_petrol_price' => preg_replace('/[^0-9.]/', '', clean($_POST['live_petrol_price'] ?? '94.77')),
+        'live_diesel_price' => preg_replace('/[^0-9.]/', '', clean($_POST['live_diesel_price'] ?? '87.67')),
+        'apimitra_api_key' => clean($_POST['apimitra_api_key'] ?? ''),
         // SEO & Analytics
         'meta_description' => clean($_POST['meta_description']),
         'meta_keywords' => clean($_POST['meta_keywords']),
@@ -714,6 +721,52 @@ endforeach; ?>
                             <div class="toggle-opt">
                                 <input type="radio" name="homepage_theme" id="theme_opt_2" value="theme2" <?php echo get_setting('homepage_theme') == 'theme2' ? 'checked' : ''; ?>>
                                 <label for="theme_opt_2" style="padding: 6px; font-size: 12px;">Theme 2</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Live Weather & Market Ticker -->
+                    <div style="grid-column: 1 / -1; background: white; padding: 18px 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <div>
+                                <div style="font-weight: 700; color: #1e293b; font-size: 14px;">Live Weather, Gold/Silver, Petrol &amp; USD/INR Bar</div>
+                                <div style="font-size: 12px; color: #94a3b8;">Uses free Open-Meteo, Frankfurter &amp; Gold-API feeds (cached 30 min)</div>
+                            </div>
+                            <div class="toggle-group" style="width: 130px; margin: 0;">
+                                <div class="toggle-opt">
+                                    <input type="radio" name="live_ticker_enabled" id="lt_yes" value="yes" <?php echo get_setting('live_ticker_enabled', 'yes') == 'yes' ? 'checked' : ''; ?>>
+                                    <label for="lt_yes" style="padding: 6px; font-size: 12px;">On</label>
+                                </div>
+                                <div class="toggle-opt">
+                                    <input type="radio" name="live_ticker_enabled" id="lt_no" value="no" <?php echo get_setting('live_ticker_enabled', 'yes') == 'no' ? 'checked' : ''; ?>>
+                                    <label for="lt_no" style="padding: 6px; font-size: 12px;">Off</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Weather City</label>
+                                <input type="text" name="live_ticker_city" class="form-control" value="<?php echo htmlspecialchars(get_setting('live_ticker_city', 'New Delhi')); ?>" placeholder="New Delhi">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Latitude</label>
+                                <input type="text" name="live_ticker_lat" class="form-control" value="<?php echo htmlspecialchars(get_setting('live_ticker_lat', '28.6139')); ?>" placeholder="28.6139">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Longitude</label>
+                                <input type="text" name="live_ticker_lon" class="form-control" value="<?php echo htmlspecialchars(get_setting('live_ticker_lon', '77.2090')); ?>" placeholder="77.2090">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Petrol Price (₹/L)</label>
+                                <input type="text" name="live_petrol_price" class="form-control" value="<?php echo htmlspecialchars(get_setting('live_petrol_price', '94.77')); ?>" placeholder="94.77">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Diesel Price (₹/L)</label>
+                                <input type="text" name="live_diesel_price" class="form-control" value="<?php echo htmlspecialchars(get_setting('live_diesel_price', '87.67')); ?>" placeholder="87.67">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">API Mitra Key (Optional Auto Fuel)</label>
+                                <input type="text" name="apimitra_api_key" class="form-control" value="<?php echo htmlspecialchars(get_setting('apimitra_api_key', '')); ?>" placeholder="Optional free key from apimitra.in">
                             </div>
                         </div>
                     </div>

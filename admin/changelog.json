@@ -1,5 +1,15 @@
 [
     {
+        "version": "3.2.32",
+        "date": "2026-12-28",
+        "changes": [
+            "Feature: Added Live Weather, Gold 24K & Silver, Petrol/Diesel, and USD/INR Market Bar in the public header for a real-time broadcast news feel.",
+            "API: Integrated free no-key feeds — Open-Meteo (Weather), Frankfurter & ExchangeRate-API (USD/INR), Gold-API & MetalCharts (Gold/Silver), plus optional API Mitra key for auto city fuel prices.",
+            "Performance: Added 30-minute file-based caching (cache/live_rates.json) with stale-cache fallback so external APIs never slow down page loads.",
+            "Admin: Added Live Weather & Market Ticker toggle, city/coordinates, manual Petrol/Diesel fallback prices, and optional API Mitra key in Admin Settings."
+        ]
+    },
+    {
         "version": "3.2.31",
         "date": "2026-10-29",
         "changes": [

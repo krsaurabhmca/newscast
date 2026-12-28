@@ -954,6 +954,129 @@ endif; ?>
                 </div>
             </header>
 
+            <?php if (get_setting('live_ticker_enabled', 'yes') === 'yes'):
+                require_once __DIR__ . '/live_rates_helper.php';
+                $live_rates = get_live_portal_rates();
+                $has_any_rate = !empty($live_rates['weather']) || !empty($live_rates['usd_inr']) || !empty($live_rates['gold_24k_10g']) || !empty($live_rates['silver_1kg']) || !empty($live_rates['petrol']);
+                if ($has_any_rate):
+            ?>
+            <style>
+                .live-market-bar {
+                    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+                    color: #f8fafc;
+                    border-bottom: 1px solid rgba(255,255,255,0.08);
+                    font-size: 12px;
+                    padding: 6px 16px;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                    white-space: nowrap;
+                }
+                .live-market-bar::-webkit-scrollbar { display: none; }
+                .live-market-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-weight: 800;
+                    font-size: 10px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.7px;
+                    color: #f8fafc;
+                    background: rgba(239, 68, 68, 0.2);
+                    border: 1px solid rgba(239, 68, 68, 0.45);
+                    padding: 2px 8px;
+                    border-radius: 999px;
+                    flex-shrink: 0;
+                }
+                .live-market-dot {
+                    width: 6px;
+                    height: 6px;
+                    background: #ef4444;
+                    border-radius: 50%;
+                    animation: livePulse 1.5s infinite;
+                }
+                @keyframes livePulse {
+                    0%, 100% { opacity: 1; transform: scale(1); }
+                    50% { opacity: 0.4; transform: scale(0.85); }
+                }
+                .live-market-items {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    flex: 1;
+                }
+                .live-market-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    color: #cbd5e1;
+                    font-weight: 600;
+                }
+                .live-market-item strong {
+                    color: #ffffff;
+                    font-weight: 700;
+                }
+                .live-market-sep {
+                    color: rgba(255,255,255,0.2);
+                    font-size: 11px;
+                }
+            </style>
+            <div class="live-market-bar" aria-label="Live Weather and Market Rates">
+                <span class="live-market-badge"><span class="live-market-dot"></span> LIVE</span>
+                <div class="live-market-items">
+                    <?php if (!empty($live_rates['weather'])): ?>
+                        <span class="live-market-item" title="<?php echo htmlspecialchars($live_rates['weather']['condition']); ?>">
+                            <span><?php echo $live_rates['weather']['icon']; ?></span>
+                            <span><?php echo htmlspecialchars($live_rates['city']); ?>:</span>
+                            <strong><?php echo htmlspecialchars($live_rates['weather']['temp']); ?>°C</strong>
+                        </span>
+                    <?php endif; ?>
+
+                    <?php if (!empty($live_rates['petrol']) || !empty($live_rates['diesel'])): ?>
+                        <span class="live-market-sep">|</span>
+                        <span class="live-market-item">
+                            <span>⛽</span>
+                            <?php if (!empty($live_rates['petrol'])): ?>
+                                <span>Petrol:</span> <strong>₹<?php echo htmlspecialchars($live_rates['petrol']); ?></strong>
+                            <?php endif; ?>
+                            <?php if (!empty($live_rates['diesel'])): ?>
+                                <span style="margin-left:4px;">Diesel:</span> <strong>₹<?php echo htmlspecialchars($live_rates['diesel']); ?></strong>
+                            <?php endif; ?>
+                        </span>
+                    <?php endif; ?>
+
+                    <?php if (!empty($live_rates['gold_24k_10g'])): ?>
+                        <span class="live-market-sep">|</span>
+                        <span class="live-market-item">
+                            <span>🪙</span>
+                            <span>Gold 24K (10g):</span>
+                            <strong style="color: #fbbf24;">₹<?php echo htmlspecialchars($live_rates['gold_24k_10g']); ?></strong>
+                        </span>
+                    <?php endif; ?>
+
+                    <?php if (!empty($live_rates['silver_1kg'])): ?>
+                        <span class="live-market-sep">|</span>
+                        <span class="live-market-item">
+                            <span>🥈</span>
+                            <span>Silver (1kg):</span>
+                            <strong style="color: #e2e8f0;">₹<?php echo htmlspecialchars($live_rates['silver_1kg']); ?></strong>
+                        </span>
+                    <?php endif; ?>
+
+                    <?php if (!empty($live_rates['usd_inr'])): ?>
+                        <span class="live-market-sep">|</span>
+                        <span class="live-market-item">
+                            <span>💵</span>
+                            <span>USD/INR:</span>
+                            <strong style="color: #4ade80;">₹<?php echo htmlspecialchars($live_rates['usd_inr']); ?></strong>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <?php endif; endif; ?>
+
             <?php if (get_setting('homepage_theme', 'theme1') === 'theme2'): ?>
             <nav class="theme2-nav">
                 <div style="max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">
