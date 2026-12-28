@@ -65,9 +65,25 @@ if (!function_exists('live_rates_weather_label')) {
     }
 }
 
+if (!function_exists('live_rates_aqi_meta')) {
+    /**
+     * Map US AQI value to a short label and display color.
+     */
+    function live_rates_aqi_meta($aqi)
+    {
+        $aqi = (int)$aqi;
+        if ($aqi <= 50) return ['Good', '#4ade80'];
+        if ($aqi <= 100) return ['Moderate', '#facc15'];
+        if ($aqi <= 150) return ['Poor', '#fb923c'];
+        if ($aqi <= 200) return ['Unhealthy', '#f87171'];
+        if ($aqi <= 300) return ['Very Poor', '#c084fc'];
+        return ['Severe', '#ef4444'];
+    }
+}
+
 if (!function_exists('get_live_portal_rates')) {
     /**
-     * Get cached live rates for Weather, USD/INR, Gold, Silver, Petrol & Diesel.
+     * Get cached live rates for Weather, AQI, USD/INR, Gold, Silver, Petrol & Diesel.
      * Cache TTL: 1800 seconds (30 minutes).
      */
     function get_live_portal_rates($force_refresh = false)
@@ -78,7 +94,7 @@ if (!function_exists('get_live_portal_rates')) {
 
         if (!$force_refresh && file_exists($cache_file)) {
             $cached = json_decode(@file_get_contents($cache_file), true);
-            if (is_array($cached) && isset($cached['updated_at']) && (time() - (int)$cached['updated_at']) < $ttl) {
+            if (is_array($cached) && isset($cached['updated_at']) && array_key_exists('aqi', $cached) && (time() - (int)$cached['updated_at']) < $ttl) {
                 return $cached;
             }
         }
@@ -91,6 +107,7 @@ if (!function_exists('get_live_portal_rates')) {
         $result = [
             'city' => $city,
             'weather' => null,
+            'aqi' => null,
             'usd_inr' => null,
             'gold_24k_10g' => null,
             'silver_1kg' => null,
@@ -99,15 +116,60 @@ if (!function_exists('get_live_portal_rates')) {
             'updated_at' => time(),
         ];
 
-        // 1. Weather via Open-Meteo (Free, no key)
-        $w_url = "https://api.open-meteo.com/v1/forecast?latitude=" . urlencode($lat) . "&longitude=" . urlencode($lon) . "&current_weather=true";
-        $w_data = live_rates_http_get($w_url);
-        if (isset($w_data['current_weather']['temperature'])) {
-            [$icon, $cond] = live_rates_weather_label($w_data['current_weather']['weathercode'] ?? 0);
-            $result['weather'] = [
-                'temp' => round((float)$w_data['current_weather']['temperature'], 1),
-                'icon' => $icon,
-                'condition' => $cond,
+        // 1. Weather (API Mitra if key provided, otherwise Open-Meteo free no-key)
+        if (!empty($apimitra_key)) {
+            $am_w = live_rates_http_get(
+                'https://api.apimitra.in/weather?city=' . urlencode($city),
+                ['x-api-key: ' . $apimitra_key]
+            );
+            if (isset($am_w['temperature']['value'])) {
+                [$icon, $cond] = live_rates_weather_label($am_w['condition']['code'] ?? 0);
+                $result['weather'] = [
+                    'temp' => round((float)$am_w['temperature']['value'], 1),
+                    'icon' => $icon,
+                    'condition' => $am_w['condition']['description'] ?? $cond,
+                ];
+            }
+        }
+        if ($result['weather'] === null) {
+            $w_url = "https://api.open-meteo.com/v1/forecast?latitude=" . urlencode($lat) . "&longitude=" . urlencode($lon) . "&current_weather=true";
+            $w_data = live_rates_http_get($w_url);
+            if (isset($w_data['current_weather']['temperature'])) {
+                [$icon, $cond] = live_rates_weather_label($w_data['current_weather']['weathercode'] ?? 0);
+                $result['weather'] = [
+                    'temp' => round((float)$w_data['current_weather']['temperature'], 1),
+                    'icon' => $icon,
+                    'condition' => $cond,
+                ];
+            }
+        }
+
+        // 1b. AQI (API Mitra if key provided, with Open-Meteo Air Quality fallback)
+        $aqi_val = null;
+        if (!empty($apimitra_key)) {
+            $am_aqi = live_rates_http_get(
+                'https://api.apimitra.in/aqi?city=' . urlencode($city),
+                ['x-api-key: ' . $apimitra_key]
+            );
+            if (isset($am_aqi['aqi']) && is_numeric($am_aqi['aqi'])) {
+                $aqi_val = (int)$am_aqi['aqi'];
+            } elseif (isset($am_aqi['data']['aqi']) && is_numeric($am_aqi['data']['aqi'])) {
+                $aqi_val = (int)$am_aqi['data']['aqi'];
+            }
+        }
+        if ($aqi_val === null) {
+            $aqi_url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" . urlencode($lat) . "&longitude=" . urlencode($lon) . "&current=us_aqi";
+            $aqi_data = live_rates_http_get($aqi_url);
+            if (isset($aqi_data['current']['us_aqi']) && is_numeric($aqi_data['current']['us_aqi'])) {
+                $aqi_val = (int)round((float)$aqi_data['current']['us_aqi']);
+            }
+        }
+        if ($aqi_val !== null) {
+            [$aqi_label, $aqi_color] = live_rates_aqi_meta($aqi_val);
+            $result['aqi'] = [
+                'value' => $aqi_val,
+                'label' => $aqi_label,
+                'color' => $aqi_color,
             ];
         }
 
@@ -178,7 +240,7 @@ if (!function_exists('get_live_portal_rates')) {
         if (file_exists($cache_file)) {
             $old = json_decode(@file_get_contents($cache_file), true);
             if (is_array($old)) {
-                foreach (['weather', 'usd_inr', 'gold_24k_10g', 'silver_1kg'] as $key) {
+                foreach (['weather', 'aqi', 'usd_inr', 'gold_24k_10g', 'silver_1kg'] as $key) {
                     if ($result[$key] === null && !empty($old[$key])) {
                         $result[$key] = $old[$key];
                     }

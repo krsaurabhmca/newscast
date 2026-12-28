@@ -1,5 +1,14 @@
 [
     {
+        "version": "3.2.33",
+        "date": "2026-12-28",
+        "changes": [
+            "Feature: Added Live AQI (Air Quality Index) badge with color-coded severity labels (Good, Moderate, Poor, Unhealthy, Very Poor, Severe) in the header bar.",
+            "API: Integrated API Mitra Weather & AQI endpoints when an API Mitra key is configured, with automatic Open-Meteo Weather & Air Quality fallback.",
+            "Fix: Invalidates legacy cache missing the AQI key so updated servers display AQI immediately."
+        ]
+    },
+    {
         "version": "3.2.32",
         "date": "2026-12-28",
         "changes": [

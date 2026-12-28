@@ -1,6 +1,6 @@
 {
-    "version": "3.2.32",
+    "version": "3.2.33",
     "db_version": 12,
     "last_updated": "2026-12-28",
-    "changelog": "v3.2.32 — Added Live Weather, Gold 24K & Silver, Petrol/Diesel, and USD/INR Market Bar using free no-key APIs with 30-minute server-side caching and Admin Settings controls."
+    "changelog": "v3.2.33 — Added live AQI (Air Quality Index) with color-coded severity badge and API Mitra Weather support with Open-Meteo fallback."
 }

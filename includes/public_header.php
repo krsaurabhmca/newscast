@@ -957,7 +957,7 @@ endif; ?>
             <?php if (get_setting('live_ticker_enabled', 'yes') === 'yes'):
                 require_once __DIR__ . '/live_rates_helper.php';
                 $live_rates = get_live_portal_rates();
-                $has_any_rate = !empty($live_rates['weather']) || !empty($live_rates['usd_inr']) || !empty($live_rates['gold_24k_10g']) || !empty($live_rates['silver_1kg']) || !empty($live_rates['petrol']);
+                $has_any_rate = !empty($live_rates['weather']) || !empty($live_rates['aqi']) || !empty($live_rates['usd_inr']) || !empty($live_rates['gold_24k_10g']) || !empty($live_rates['silver_1kg']) || !empty($live_rates['petrol']);
                 if ($has_any_rate):
             ?>
             <style>
@@ -1031,6 +1031,15 @@ endif; ?>
                             <span><?php echo $live_rates['weather']['icon']; ?></span>
                             <span><?php echo htmlspecialchars($live_rates['city']); ?>:</span>
                             <strong><?php echo htmlspecialchars($live_rates['weather']['temp']); ?>°C</strong>
+                        </span>
+                    <?php endif; ?>
+
+                    <?php if (!empty($live_rates['aqi'])): ?>
+                        <span class="live-market-sep">|</span>
+                        <span class="live-market-item" title="Air Quality Index (US AQI)">
+                            <span>😷</span>
+                            <span>AQI:</span>
+                            <strong style="color: <?php echo htmlspecialchars($live_rates['aqi']['color']); ?>;"><?php echo htmlspecialchars($live_rates['aqi']['value']); ?> (<?php echo htmlspecialchars($live_rates['aqi']['label']); ?>)</strong>
                         </span>
                     <?php endif; ?>
 
