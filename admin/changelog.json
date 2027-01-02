@@ -1,5 +1,14 @@
 [
     {
+        "version": "3.2.34",
+        "date": "2027-01-02",
+        "changes": [
+            "Fix: Resolved broken image paths in admin/media.php by detecting files across assets/images/media/, assets/images/posts/, and assets/images/.",
+            "Fix: Added disk auto-sync and dimension/size backfill in admin/ajax_media_list.php and multi-folder deletion in admin/ajax_media_delete.php.",
+            "UI/UX: Added image upload date display on media library cards and inside the preview modal, plus folder badges and missing-file fallback."
+        ]
+    },
+    {
         "version": "3.2.33",
         "date": "2026-12-28",
         "changes": [

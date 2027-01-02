@@ -99,6 +99,24 @@ include 'includes/header.php';
     display: flex;
     justify-content: space-between;
 }
+.media-date {
+    color: #64748b;
+    font-size: 10.5px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.media-folder-tag {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
 .media-actions {
     position: absolute;
     top: 5px;
@@ -184,6 +202,10 @@ document.addEventListener('DOMContentLoaded', function() {
         return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
     }
 
+    function escapeAttr(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function renderMediaGrid(items) {
         if (items.length === 0) {
             mediaGrid.innerHTML = `<div style="grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted);">
@@ -195,24 +217,39 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         mediaGrid.innerHTML = items.map(item => {
-            const url = `../assets/images/media/${item.filename}`;
+            const url = item.url || `../assets/images/media/${item.filename}`;
+            const fullUrl = item.full_url || url;
+            const safeUrl = escapeAttr(url);
+            const safeFullUrl = escapeAttr(fullUrl);
+            const safeName = escapeAttr(item.original_name || item.filename);
+            const uploadDateShort = escapeAttr(item.upload_date_short || '');
+            const uploadDateFull = escapeAttr(item.upload_date || '');
+            const folderTag = escapeAttr(item.folder || 'media');
+            const thumbHtml = item.exists === false
+                ? `<div style="text-align:center;color:#94a3b8;font-size:11px;padding:10px;"><i data-feather="alert-circle" style="width:24px;height:24px;margin-bottom:4px;"></i><div>File Missing</div></div>`
+                : `<img src="${safeUrl}" alt="${safeName}" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<div style=\\'text-align:center;color:#94a3b8;font-size:11px;padding:10px;\\'>Missing File</div>';">`;
+
             return `
                 <div class="media-item">
-                    <div class="media-thumb-container" onclick="previewImage('${url}', '${item.original_name}', ${item.id})" style="cursor: pointer;">
-                        <img src="${url}" alt="${item.original_name}" loading="lazy">
+                    <div class="media-thumb-container" onclick="previewImage('${safeUrl}', '${safeName}', ${item.id}, '${safeFullUrl}', '${uploadDateFull}')" style="cursor: pointer;">
+                        ${thumbHtml}
                     </div>
                     <div class="media-info">
-                        <div class="media-filename" title="${item.original_name}">${item.original_name}</div>
+                        <div class="media-filename" title="${safeName}">${safeName}</div>
                         <div class="media-meta">
                             <span>${formatBytes(item.file_size)}</span>
                             <span>${item.width}x${item.height}</span>
                         </div>
+                        <div class="media-date" title="Uploaded: ${uploadDateFull}">
+                            <span>📅 ${uploadDateShort}</span>
+                            <span class="media-folder-tag">${folderTag}</span>
+                        </div>
                     </div>
                     <div class="media-actions">
-                        <button class="media-btn" title="Copy URL" onclick="copyToClipboard('${url}')">
+                        <button class="media-btn" title="Copy URL" onclick="copyToClipboard('${safeFullUrl}')">
                             <i data-feather="copy" style="width: 14px;"></i>
                         </button>
-                        <button class="media-btn" title="Crop Image" onclick="openCropModal('${url}', '${item.original_name}', ${item.id})">
+                        <button class="media-btn" title="Crop Image" onclick="openCropModal('${safeUrl}', '${safeName}', ${item.id})">
                             <i data-feather="crop" style="width: 14px;"></i>
                         </button>
                         ${isAdmin ? `<button class="media-btn delete-btn" title="Delete" onclick="deleteMedia(${item.id})">
@@ -261,10 +298,13 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     window.copyToClipboard = function(text) {
-        // Build an absolute URL assuming this is in /admin/
-        const baseUrl = window.location.href.split('/admin/')[0];
-        const fullUrl = baseUrl + '/assets/images/media/' + text.split('/').pop();
-        
+        let fullUrl = text;
+        if (!/^https?:\/\//i.test(text)) {
+            const baseUrl = window.location.href.split('/admin/')[0];
+            const rel = text.replace(/^\.\.\//, '');
+            fullUrl = baseUrl + '/' + rel;
+        }
+
         navigator.clipboard.writeText(fullUrl).then(() => {
             alert('URL copied to clipboard!');
         });
@@ -510,14 +550,16 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <script>
-window.previewImage = function(url, name, id) {
+window.previewImage = function(url, name, id, fullUrl, uploadDate) {
     const modal = document.getElementById('mediaPreviewModal');
     const modalImg = document.getElementById('previewImg');
     const captionText = document.getElementById('previewCaption');
     
     modal.style.display = "block";
     modalImg.src = url;
-    captionText.innerHTML = name;
+    captionText.innerHTML = uploadDate
+        ? `${name}<div style="font-size:12px;font-weight:500;color:#64748b;margin-top:4px;">Uploaded: ${uploadDate}</div>`
+        : name;
 
     const filename = url.split('/').pop();
     document.getElementById('btnPreviewCrop').onclick = () => {
@@ -525,7 +567,7 @@ window.previewImage = function(url, name, id) {
         openCropModal(url, filename, id);
     };
     document.getElementById('btnPreviewCopy').onclick = () => {
-        copyToClipboard(url);
+        copyToClipboard(fullUrl || url);
     };
     feather.replace();
 };

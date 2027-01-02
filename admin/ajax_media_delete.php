@@ -20,9 +20,12 @@ try {
     $media = $stmt->fetch();
     
     if ($media) {
-        $file_path = '../assets/images/media/' . $media['filename'];
-        if (file_exists($file_path)) {
-            @unlink($file_path);
+        $root_assets = dirname(__DIR__) . '/assets/images/';
+        foreach (['media/', 'posts/', ''] as $sub) {
+            $file_path = $root_assets . $sub . $media['filename'];
+            if (file_exists($file_path)) {
+                @unlink($file_path);
+            }
         }
         
         $del_stmt = $pdo->prepare("DELETE FROM media_library WHERE id = ?");
